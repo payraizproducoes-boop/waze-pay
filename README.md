@@ -1,0 +1,2 @@
+# waze-pay
+site wap
