@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Sorteio Waze Pay</title>
+<style>
+body {
+    font-family: Arial, sans-serif;
+    background: #f2f2f2;
+    text-align: center;
+    padding: 20px;
+}
+
+h1 {
+    color: #1b8f3a;
+    margin-bottom: 10px;
+}
+
+#relogio {
+    font-size: 24px;
+    font-weight: bold;
+    margin-bottom: 20px;
+}
+
+.bolinhas {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    margin-bottom: 20px;
+}
+
+.bolinha {
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    border: 2px solid #1b8f3a;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+    font-size: 20px;
+    color: #1b8f3a;
+    background: white;
+}
+
+.bolinha.preenchida {
+    background: #1b8f3a;
+    color: white;
+}
+</style>
+</head>
+<body>
+
+<h1>Sorteio Waze Pay</h1>
+<div id="relogio">00:00</div>
+
+<div class="bolinhas" id="bolinhas">
+    <div class="bolinha"></div>
+    <div class="bolinha"></div>
+    <div class="bolinha"></div>
+    <div class="bolinha"></div>
+    <div class="bolinha"></div>
+    <div class="bolinha"></div>
+    <div class="bolinha"></div>
+    <div class="bolinha"></div>
+    <div class="bolinha"></div>
+    <div class="bolinha"></div>
+</div>
+
+<script>
+const bolinhas = document.querySelectorAll('.bolinha');
+const relogio = document.getElementById('relogio');
+
+function proximoSorteio() {
+    const agora = new Date();
+    let minutos = Math.floor(agora.getMinutes() / 15) * 15 + 15;
+    let hora = agora.getHours();
+    if (minutos >= 60) { 
+        minutos -= 60; 
+        hora += 1; 
+    }
+    if (hora >= 24) { 
+        hora = 7; 
+        minutos = 0; 
+    }
+    let prox = new Date(agora.getFullYear(), agora.getMonth(), agora.getDate(), hora, minutos, 0);
+    return prox;
+}
+
+function atualizarRelogio() {
+    const agora = new Date();
+    const prox = proximoSorteio();
+    const diff = prox - agora;
+    const minutos = String(Math.floor(diff / 60000)).padStart(2,'0');
+    const segundos = String(Math.floor((diff % 60000) / 1000)).padStart(2,'0');
+    relogio.textContent = `${minutos}:${segundos}`;
+    if(diff <= 0) {
+        sortearNumeros();
+        setTimeout(atualizarRelogio, 1000);
+    } else {
+        setTimeout(atualizarRelogio, 1000);
+    }
+}
+
+function sortearNumeros() {
+    const numeros = [];
+    while(numeros.length < 10) {
+        const n = Math.floor(Math.random() * 99) + 1;
+        if(!numeros.includes(n)) {
+            numeros.push(n);
+        }
+    }
+    bolinhas.forEach((b, i) => {
+        b.textContent = numeros[i].toString().padStart(2,'0');
+        b.classList.add('preenchida');
+    });
+}
+
+window.onload = () => {
+    bolinhas.forEach(b => b.textContent = '');
+    atualizarRelogio();
+};
+</script>
+
+</body>
+</html>
